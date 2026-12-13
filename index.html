@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bahá’í Will Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: formal, calm, reverent; plain-language guidance like good tax software
+   IDEA: a guided interview that fills in a typeset legal will, page by page
+   PICTURE: the will itself, a white sheet that writes itself as you answer
+   COLOUR and TYPE: deep teal ground band, white paper, one rose accent; Libre Caslon for the document, Inter for the interview
+   LAYOUT: step strip on top; interview left, live sheet right; on phones a toggle swaps interview and sheet */
+:root{color-scheme:light dark;--bg:light-dark(#eef1ef,#0d1416);--panel:light-dark(#fff,#152024);--ink:light-dark(#15191c,#e6ecea);--mute:light-dark(#566166,#9aa8ac);--line:light-dark(#d8dfdc,#28383d);--teal:light-dark(#0e4a55,#6cc0cc);--band:#0e4a55;--rose:light-dark(#a3214f,#f282a8);--soft:light-dark(#e3efef,#18343a);--warn:light-dark(#8a4b00,#f0b45a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:22px max(4vw,16px) 0}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1320px;margin:auto}
+h1{font:400 clamp(28px,4vw,42px)/1.05 'Libre Caslon Text',Georgia,serif;margin:0;text-wrap:balance}
+.sub{color:#cfe3e4;margin:6px 0 0;font-size:15px}
+.meter{font-size:14px;color:#cfe3e4;text-align:right}
+.meter b{display:block;font:400 26px/1 'Libre Caslon Text',serif;color:#fff}
+.steps{display:flex;gap:4px;overflow-x:auto;max-width:1320px;margin:18px auto 0;scrollbar-width:none}
+.steps button{flex:none;background:none;border:0;color:#bcd6d8;font:500 14px Inter,sans-serif;padding:12px 12px 14px;border-bottom:3px solid transparent;cursor:pointer;min-height:44px}
+.steps button.on{color:#fff;border-color:#f282a8}
+.steps button.done::before{content:"✓ ";color:#9fe0c4}
+.view{display:none;gap:6px;margin-top:4px}
+.view button{border:1px solid #6d9aa1;background:none;color:#fff;border-radius:99px;padding:8px 16px;font:500 14px Inter,sans-serif;min-height:40px}
+.view button.on{background:#fff;color:var(--band)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(16px,3vw,40px);max-width:1320px;margin:auto;padding:28px max(4vw,16px) 60px}
+.ask{max-width:640px}
+.ask h2{font:400 32px/1.1 'Libre Caslon Text',serif;margin:0 0 8px}
+.lead{color:var(--mute);margin:0 0 22px}
+.f{display:block;margin:0 0 18px}
+.f>span{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.f small,.hint{display:block;color:var(--mute);font-size:14px;margin-top:6px}
+input[type=text],input:not([type]),textarea,select{width:100%;font:16px Inter,sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);min-height:44px}
+textarea{min-height:96px;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,.opt:focus-within{outline:3px solid color-mix(in srgb,var(--teal) 55%,transparent);outline-offset:2px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:8px;cursor:pointer}
+.opt input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--teal);flex:none}
+.opt b{display:block;font-weight:600;font-size:15px}
+.opt i{font-style:normal;color:var(--mute);font-size:14px;display:block}
+.opt.req{border-color:color-mix(in srgb,var(--teal) 40%,var(--line))}
+.tag{font-size:12px;font-weight:600;color:var(--teal);background:var(--soft);border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.note{background:var(--soft);border-radius:10px;padding:14px 16px;margin:0 0 20px;font-size:15px}
+.note.w{background:color-mix(in srgb,var(--warn) 14%,var(--panel));}
+blockquote{margin:0 0 20px;padding:14px 18px;border-left:3px solid var(--rose);background:var(--panel);font:italic 16px/1.6 'Libre Caslon Text',serif}
+blockquote cite{display:block;font:normal 13px Inter,sans-serif;color:var(--mute);margin-top:8px}
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 44px;gap:8px;margin-bottom:8px;align-items:center}
+.row.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}
+.x{width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--mute);font-size:20px;cursor:pointer}
+.mini{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mute)}
+.btn{font:600 15px Inter,sans-serif;border-radius:8px;padding:12px 18px;min-height:44px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.btn.p{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#0d1416)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px}
+.check{list-style:none;padding:0;margin:0 0 20px}
+.check li{padding:9px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;font-size:15px}
+.check li::before{content:"✓";color:var(--teal);font-weight:700;flex:none;width:1em}
+.check li.no::before{content:"!";color:var(--rose)}
+ol.sign{padding-left:22px;margin:0 0 20px}ol.sign li{margin-bottom:8px}
+.sheetwrap{position:sticky;top:16px;align-self:start}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:8px 14px;font:500 14px Inter,sans-serif;min-height:40px;cursor:pointer}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs .sp{flex:1}
+.sheet{background:#fff;color:#1b1b1b;border-radius:4px;box-shadow:0 1px 0 #0001,0 14px 40px -18px #0b2a30aa;padding:clamp(22px,4vw,54px) clamp(18px,4vw,60px);max-height:calc(100vh - 90px);overflow-y:auto;font:15.5px/1.6 'Libre Caslon Text',Georgia,serif}
+.sheet .mg{text-align:center;font-style:italic;font-size:17px;margin:0 0 18px;color:#0e4a55}
+.sheet h2{text-align:center;font:700 20px/1.25 'Libre Caslon Text',serif;margin:0 0 4px;letter-spacing:.02em}
+.sheet .of{text-align:center;font-size:18px;margin:0 0 22px}
+.sheet h3{font:700 15px/1.3 'Libre Caslon Text',serif;margin:22px 0 6px}
+.sheet p{margin:0 0 10px;text-align:justify;hyphens:auto}
+.sheet ol{margin:0 0 10px;padding-left:24px}.sheet li{margin-bottom:4px}
+.blank{background:#fde7ef;color:#8a1c44;border-bottom:1px dashed #a3214f;padding:0 3px;font-family:Inter,sans-serif;font-size:13px}
+.sig{margin-top:26px;break-inside:avoid}
+.ln{border-bottom:1px solid #222;height:30px;margin-top:14px}
+.lc{font-size:13px;color:#444}
+.sig .pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pb{border-top:1px dashed #bbb;margin:30px 0 22px;text-align:center;font:12px Inter,sans-serif;color:#888;padding-top:6px}
+.foot{max-width:1320px;margin:auto;padding:0 max(4vw,16px) 40px;color:var(--mute);font-size:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.view{display:flex}main[data-v=ask] .sheetwrap{display:none}main[data-v=doc] .ask{display:none}.sheetwrap{position:static}.sheet{max-height:none}.meter{display:none}}
+@media(max-width:600px){.row,.row.two{grid-template-columns:minmax(0,1fr) 44px}.row>:nth-child(2){grid-column:1}.row .x{grid-row:1;grid-column:2}.sig .pair{grid-template-columns:1fr}.sheet p{text-align:left}.ask h2{font-size:28px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div>
+      <h1>Bahá’í Will Builder</h1>
+      <p class="sub">Answer each step; your will writes itself as you go.</p>
+      <div class="view"><button data-v="ask" class="on">Interview</button><button data-v="doc">Preview will</button></div>
+    </div>
+    <div class="meter"><b id="pct">0%</b>complete</div>
+  </div>
+  <nav class="steps" id="steps"></nav>
+</header>
+<main id="main" data-v="ask">
+  <section class="ask" id="ask"></section>
+  <aside class="sheetwrap">
+    <div class="tabs">
+      <button data-tab="will" class="on">Will</button><button data-tab="card">Burial instructions card</button>
+      <span class="sp"></span><button data-copy>Copy text</button>
+    </div>
+    <article class="sheet" id="doc"></article>
+  </aside>
+</main>
+<p class="foot">Your answers are saved only in this browser on this device; nothing is sent anywhere. This tool drafts a will from your answers. It is not legal advice, and having a North Carolina attorney review the final document is wise, especially for trusts, blended families, business interests or larger estates.</p>
+<div class="toast" id="toast"></div>
+<script>
+{
+const KEY='bahai-will-v1';
+const D={state:'NC',stateOther:'',name:'',county:'',city:'',marital:'single',spouse:'',children:[],
+ heading:'O Thou Glory of the All-Glorious',headingCustom:'',decl:'a',declCustom:'',testimony:'',
+ burial:{hour:true,noCrem:true,noEmb:true,ring:true,prayer:true,coffin:true,shroud:false,qiblih:false,simple:true,lsa:'',donate:'none',extra:''},
+ huquq:{include:true,records:''},
+ exec:{name:'',rel:'',city:'',alt:'',altRel:'',bond:true},
+ guard:{name:'',alt:'',edu:true},
+ gifts:[],
+ fg:{on:false,to:'nsa',lsa:'',kind:'pct',amt:'',wish:''},
+ res:{mode:'spouse',list:[],alt:''},
+ papers:{on:false,who:'',text:''},
+ visited:[0],papersOptIn:true};
+let S;try{S=Object.assign(structuredClone(D),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=structuredClone(D)}
+if(!S.papersOptIn){S.papers=Object.assign({},S.papers||{},{on:false});S.papersOptIn=true}
+for(const k of ['burial','huquq','exec','guard','fg','res','papers'])S[k]=Object.assign(structuredClone(D[k]),S[k]||{});
+let step=0,tab='will',armReset=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=p=>p.split('.').reduce((o,k)=>o?.[k],S);
+const set=(p,v)=>{const k=p.split('.');let o=S;k.slice(0,-1).forEach(x=>o=o[x]);o[k.at(-1)]=v};
+const B=(v,ph)=>v&&String(v).trim()?esc(v.trim()):`<span class="blank">${ph}</span>`;
+const R=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'];
+const NC=()=>S.state==='NC';
+const stName=()=>NC()?'North Carolina':(S.stateOther||'');
+const kids=()=>S.children.filter(c=>c.name.trim());
+const minors=()=>kids().some(c=>c.minor);
+const married=()=>S.marital==='married';
+const RING='I came forth from God, and return unto Him, detached from all save Him, holding fast to His Name, the Merciful, the Compassionate.';
+const NSA='the National Spiritual Assembly of the Bahá’ís of the United States, 1233 Central Street, Evanston, Illinois 60201, or its successor';
+const DECL={a:'I bear witness to the oneness of God. I am a Bahá’í. I recognize Bahá’u’lláh as the Manifestation of God for this Day, the Báb as His Herald, and ‘Abdu’l‑Bahá as the Centre of His Covenant, and I accept and uphold the laws and teachings of Bahá’u’lláh.',
+ b:'I am a Bahá’í, and I accept Bahá’u’lláh as God’s Manifestation for this day and age. I bear witness to the oneness of God and to His Revelation in Bahá’u’lláh, His Forerunner the Báb, and ‘Abdu’l‑Bahá, the Centre of His Covenant.'};
+
+/* ---------- field helpers ---------- */
+const txt=(k,l,ph='',h='')=>`<label class="f"><span>${l}</span><input id="${k}" data-k="${k}" value="${esc(get(k))}" placeholder="${esc(ph)}">${h?`<small>${h}</small>`:''}</label>`;
+const area=(k,l,ph='',h='')=>`<label class="f"><span>${l}</span><textarea id="${k}" data-k="${k}" placeholder="${esc(ph)}">${esc(get(k))}</textarea>${h?`<small>${h}</small>`:''}</label>`;
+const chk=(k,l,d,req)=>`<label class="opt${req?' req':''}"><input type="checkbox" data-k="${k}" data-r ${get(k)?'checked':''}><span><b>${l}${req?'<span class="tag">Bahá’í law</span>':''}</b><i>${d}</i></span></label>`;
+const rad=(k,opts)=>opts.map(([v,l,d])=>`<label class="opt"><input type="radio" name="${k}" value="${v}" data-k="${k}" ${get(k)===v?'checked':''}><span><b>${l}</b>${d?`<i>${d}</i>`:''}</span></label>`).join('');
+
+/* ---------- steps ---------- */
+const STEPS=[
+{t:'Start',h:()=>`<h2>Let’s write your will</h2>
+<p class="lead">Like tax software, this walks you through one topic at a time and drops the standard Bahá’í clauses in for you. You can skip around and come back; everything saves as you type.</p>
+<blockquote>Unto everyone hath been enjoined the writing of a will. The testator should head this document with the adornment of the Most Great Name, bear witness therein unto the oneness of God in the Dayspring of His Revelation, and make mention, as he may wish, of that which is praiseworthy, so that it may be a testimony for him in the kingdoms of Revelation and Creation and a treasure with his Lord, the Supreme Protector, the Faithful.<cite>Bahá’u’lláh, Kitáb‑i‑Aqdas ¶109</cite></blockquote>
+<p class="f"><span style="font-weight:600">Where do you live?</span></p>
+${rad('state',[['NC','North Carolina','Includes NC signing rules and the self‑proving affidavit (N.C.G.S. § 31‑11.6).'],['other','Another state','The Bahá’í clauses carry over; you’ll need to check your state’s signing rules.']])}
+${S.state==='other'?txt('stateOther','Your state','e.g. Virginia'):''}
+<div class="note"><b>Have these handy:</b> full legal names of your spouse and children, who you want as executor and guardian, any special items you want to leave to someone, and where you keep your financial and Ḥuqúqu’lláh records.</div>`},
+{t:'About you',h:()=>`<h2>About you</h2><p class="lead">Your will identifies you and your immediate family so there is no doubt about who is who.</p>
+${txt('name','Your full legal name','e.g. Jordan Avery Taylor')}
+<div class="grid2">${txt('city','City or town','e.g. Cary')}${txt('county','County','e.g. Wake','Just the name; “County” is added.')}</div>
+<label class="f"><span>Marital status</span><select data-k="marital" data-r>${[['single','Single, never married'],['married','Married'],['widowed','Widowed'],['divorced','Divorced']].map(([v,l])=>`<option value="${v}" ${S.marital===v?'selected':''}>${l}</option>`).join('')}</select></label>
+${married()?txt('spouse','Spouse’s full legal name'):''}
+<p class="f"><span style="font-weight:600">Children</span><small>Include every child, living or adopted, even ones you leave nothing to, so no one is treated as accidentally left out.</small></p>
+${S.children.map((c,i)=>`<div class="row"><input data-l="children" data-i="${i}" data-f="name" value="${esc(c.name)}" placeholder="Child’s full name" aria-label="Child ${i+1} name"><label class="mini"><input type="checkbox" data-l="children" data-i="${i}" data-f="minor" data-r ${c.minor?'checked':''}> Under 18</label><button class="x" data-del="children:${i}" aria-label="Remove">×</button></div>`).join('')}
+<button class="btn" data-add="children">+ Add a child</button>`},
+{t:'Opening & faith',h:()=>`<h2>Opening and declaration of faith</h2><p class="lead">Bahá’u’lláh asks that a will be headed with the Most Great Name and bear witness to the oneness of God. Many believers write this part in their own words.</p>
+<p class="f"><span style="font-weight:600">Heading</span></p>
+${rad('heading',[['O Thou Glory of the All-Glorious','O Thou Glory of the All‑Glorious'],['He is the All-Glorious','He is the All‑Glorious'],['In the Name of God, the All-Glorious','In the Name of God, the All‑Glorious'],['custom','Write my own (English or Arabic)']])}
+${S.heading==='custom'?txt('headingCustom','Your heading','e.g. Yá Bahá’u’l‑Abhá'):''}
+<p class="f"><span style="font-weight:600">Declaration of faith</span></p>
+${rad('decl',[['a','Standard declaration',DECL.a],['b','Shorter declaration',DECL.b],['custom','Write my own']])}
+${S.decl==='custom'?area('declCustom','Your declaration','I bear witness…'):''}
+${area('testimony','Your own testimony (optional)','Words for your family about your faith, gratitude, or hopes for them…','The Aqdas invites you to “make mention, as he may wish, of that which is praiseworthy.” This is entirely personal.')}`},
+{t:'Burial wishes',h:()=>`<h2>Burial wishes</h2><p class="lead">The core Bahá’í burial laws are already selected. A will is often read after the funeral, so these wishes also go on a separate card (see the tab above the will) to give your family and Local Spiritual Assembly now.</p>
+${chk('burial.noCrem','No cremation','Bahá’í law calls for burial of the body.',1)}
+${chk('burial.noEmb','No embalming unless the law requires it','If required, only a process that briefly delays decomposition.',1)}
+${chk('burial.hour','Burial within one hour’s journey','Measured from the city or town where you die, by whatever means of transport.',1)}
+${chk('burial.ring','Burial ring','For adults 15 and older; inscribed with the verse from Kitáb‑i‑Aqdas ¶129.',1)}
+${chk('burial.prayer','Prayer for the Dead','Recited before interment for anyone 15 or older.',1)}
+${chk('burial.coffin','Durable coffin','The spirit of the law is a coffin of material as durable as possible.',1)}
+${chk('burial.shroud','Shroud of silk or cotton','Not presently required for Western believers; your family may choose to observe it.')}
+${chk('burial.qiblih','Feet toward the Qiblih','Facing Bahjí, near ‘Akká. Not currently binding, but a lovely wish to record.')}
+${chk('burial.simple','A simple, dignified service','Arranged in consultation with the Local Spiritual Assembly.')}
+${txt('burial.lsa','Your Local Spiritual Assembly','e.g. Cary, North Carolina','Written as “the Local Spiritual Assembly of the Bahá’ís of …”')}
+<p class="f"><span style="font-weight:600">Organ and body donation</span></p>
+${rad('burial.donate',[['none','No instruction'],['organs','Donate my organs for transplant'],['science','Donate my body to medical science','With a request that the remains not be cremated and, if feasible, be buried within an hour’s journey.'],['no','I do not wish to donate']])}
+${area('burial.extra','Anything else (optional)','e.g. readings, music, a Bahá’í cemetery I prefer…')}`},
+{t:'Ḥuqúqu’lláh',h:()=>`<h2>Debts and Ḥuqúqu’lláh</h2><p class="lead">Bahá’í law sets the order: funeral and burial first, then debts, then any Ḥuqúqu’lláh still due, and only then gifts to anyone.</p>
+<div class="note">The House of Justice describes any unpaid Ḥuqúqu’lláh as a debt of the estate at death, and part of the obligation is to provide for it in your will. Your principal residence, its necessary furnishings, and the tools of your trade are exempt in the calculation.</div>
+${chk('huquq.include','Include the Ḥuqúqu’lláh clause','Directs your executor to calculate and pay any balance before distributing your estate. Recommended even if you are fully paid up, since it then simply finds nothing due.',1)}
+${S.huquq.include?txt('huquq.records','Where your executor can find your records','e.g. the blue binder in my desk; my Huqúqu’lláh spreadsheet in Google Drive','Asset values, past payments and receipts. Keep it updated; you can change the location later without redoing the will.'):''}`},
+{t:'Executor',h:()=>`<h2>Executor</h2><p class="lead">Your executor gathers your property, pays the funeral, debts and Ḥuqúqu’lláh, and hands out the rest. Choose a trustworthy person, ideally one who understands your Bahá’í wishes.</p>
+<div class="note">Bahá’í guidance is not to name the National or Local Spiritual Assembly as executor; an individual is better suited to the work.</div>
+<div class="grid2">${txt('exec.name','Executor’s full name')}${txt('exec.rel','Relationship','e.g. my sister')}</div>
+${txt('exec.city','Executor’s city and state','e.g. Raleigh, North Carolina')}
+<div class="grid2">${txt('exec.alt','Alternate executor')}${txt('exec.altRel','Relationship','e.g. my friend')}</div>
+${chk('exec.bond','Waive the bond','Saves your estate the cost of an insurance bond. Common when you trust your executor.')}`},
+{t:'Guardian',h:()=>minors()?`<h2>Guardian for your children</h2><p class="lead">If both parents are gone, this is who you want raising your minor children.</p>
+<div class="grid2">${txt('guard.name','Guardian’s full name')}${txt('guard.alt','Alternate guardian')}</div>
+${chk('guard.edu','Ask that they receive a Bahá’í education','UK Bahá’í guidance suggests naming a Bahá’í guardian if you want this. The court decides guardianship, but your wish carries weight.')}`
+:`<h2>Guardian for your children</h2><p class="lead">You haven’t listed any children under 18, so no guardian clause is needed. If that’s wrong, go back to <a href="#" data-go="1">About you</a> and tick “Under 18.”</p>`},
+{t:'Special gifts',h:()=>`<h2>Specific gifts</h2><p class="lead">Particular items or amounts for particular people: a ring, a car, a book collection, a sum of money. Everything you don’t list here goes to the “everything else” step.</p>
+${S.gifts.map((g,i)=>`<div class="row two"><input data-l="gifts" data-i="${i}" data-f="what" value="${esc(g.what)}" placeholder="What (e.g. my piano)" aria-label="Gift ${i+1}"><input data-l="gifts" data-i="${i}" data-f="who" value="${esc(g.who)}" placeholder="To whom (full name)" aria-label="Recipient ${i+1}"><button class="x" data-del="gifts:${i}" aria-label="Remove">×</button></div>`).join('')}
+<button class="btn" data-add="gifts">+ Add a gift</button>
+<p class="hint">If a recipient dies before you, that gift falls into “everything else.”</p>`},
+{t:'Gift to the Faith',h:()=>`<h2>A bequest to the Faith</h2><p class="lead">Optional. Many believers leave a share of their estate to the Bahá’í Fund.</p>
+${chk('fg.on','Include a bequest to the Faith','')}
+${S.fg.on?`${rad('fg.to',[['nsa','National Spiritual Assembly of the Bahá’ís of the United States','1233 Central Street, Evanston, Illinois 60201'],['lsa','An incorporated Local Spiritual Assembly','Only if your Assembly is legally incorporated.']])}
+${S.fg.to==='lsa'?txt('fg.lsa','Legal name of the incorporated Assembly','e.g. The Spiritual Assembly of the Bahá’ís of Cary, Inc.'):''}
+${rad('fg.kind',[['pct','A percentage of everything else','Keeps the proportions fair if your estate grows or shrinks.'],['sum','A fixed dollar amount'],['item','A specific item of property']])}
+${txt('fg.amt',S.fg.kind==='pct'?'Percentage':S.fg.kind==='sum'?'Dollar amount':'Describe the item',S.fg.kind==='pct'?'e.g. 10':S.fg.kind==='sum'?'e.g. 5,000':'e.g. my house at 12 Elm St.')}
+${txt('fg.wish','Purpose you’d like (optional, not binding)','e.g. the Fund for the Bahá’í House of Worship')}
+<div class="note">Name the Assembly, not a fund: phrases like “Bahá’í International Fund” shouldn’t be the beneficiary. To benefit a particular fund, name the Assembly and state your wish, as above. Confirm the exact legal name with the National Treasurer’s Office before signing.</div>`:''}`},
+{t:'Everything else',h:()=>`<h2>Everything else (your residuary estate)</h2><p class="lead">This catches everything not given away above, including things you acquire later. Getting this step right matters more than any other.</p>
+${rad('res.mode',[['spouse','To my spouse, then my children',married()?'If your spouse dies first, your children share equally.':'Only works if you are married; check “About you.”'],['children','To my children in equal shares','If a child dies before you, that child’s children take the share.'],['list','To people I name, by percentage','']])}
+${S.res.mode==='list'?`${S.res.list.map((r,i)=>`<div class="row"><input data-l="res.list" data-i="${i}" data-f="who" value="${esc(r.who)}" placeholder="Full name" aria-label="Beneficiary ${i+1}"><input data-l="res.list" data-i="${i}" data-f="pct" value="${esc(r.pct)}" placeholder="%" inputmode="decimal" aria-label="Percent"><button class="x" data-del="res.list:${i}" aria-label="Remove">×</button></div>`).join('')}<button class="btn" data-add="res.list">+ Add a person</button><p class="hint" id="sum">${sumLine()}</p>`:''}
+${txt('res.alt','If none of them survive me, give it to…','e.g. my siblings in equal shares, or the National Spiritual Assembly of the Bahá’ís of the United States','A safety net so your estate never passes as if you had no will.')}
+${S.fg.on&&S.fg.kind==='pct'?`<p class="note">Your ${esc(S.fg.amt||'__')}% bequest to the Faith comes off the top first; these choices divide the rest.</p>`:''}
+${NC()&&married()?`<p class="note w">North Carolina gives a surviving spouse a right to claim an “elective share” if the will leaves them less than the law allows. If your spouse isn’t receiving most of your estate, talk to an attorney.</p>`:''}`},
+{t:'Bahá’í papers',h:()=>`<h2>Bahá’í books and papers <span class="tag">Optional</span></h2><p class="lead">This section is left out of your will unless you choose to include it. If some relatives aren’t Bahá’ís, it helps to say who should receive your Bahá’í books, papers, letters and photographs, so they are cared for respectfully.</p>
+${chk('papers.on','Include instructions for my Bahá’í papers','')}
+${S.papers.on?txt('papers.who','Give them to','e.g. my daughter, or the Local Spiritual Assembly of the Bahá’ís of Cary')+area('papers.text','Any further instructions (optional)','e.g. Please offer any original letters from the Guardian to the National Bahá’í Archives.'):''}`},
+{t:'Review & sign',h:()=>review()}
+];
+
+/* ---------- review ---------- */
+function issues(){
+ const L=[];const a=(ok,t)=>L.push([ok,t]);
+ a(S.name.trim(),'Your full name');a(S.county.trim()&&stName(),'County and state');
+ if(married())a(S.spouse.trim(),'Spouse’s name');
+ a(S.exec.name.trim(),'An executor');a(S.exec.alt.trim(),'An alternate executor');
+ if(minors())a(S.guard.name.trim(),'A guardian for minor children');
+ if(S.res.mode==='spouse')a(married()&&S.spouse.trim(),'Residuary: a spouse to receive it');
+ if(S.res.mode==='children')a(kids().length,'Residuary: at least one child listed');
+ if(S.res.mode==='list')a(Math.abs(sum()-100)<.01&&S.res.list.some(r=>r.who.trim()),'Residuary shares add up to 100%');
+ a(S.res.alt.trim(),'A backup beneficiary');
+ if(S.fg.on)a(S.fg.amt.trim()&&(S.fg.to==='nsa'||S.fg.lsa.trim()),'Bequest to the Faith filled in');
+ return L;
+}
+const bahai=()=>[[1,'Headed with the Most Great Name'],[1,'Bears witness to the oneness of God and to Bahá’u’lláh'],[S.huquq.include,'Provides for payment of Ḥuqúqu’lláh'],[S.burial.noCrem&&S.burial.hour,'Requests burial according to Bahá’í law'],[1,'Funeral, debts and Ḥuqúqu’lláh paid before any gifts']];
+function review(){
+ const I=issues(),li=L=>L.map(([ok,t])=>`<li class="${ok?'':'no'}">${t}${ok?'':' — still needed'}</li>`).join('');
+ return `<h2>Review and sign</h2><p class="lead">Check the will in the preview, then sign it the right way. A will that isn’t signed and witnessed properly has no legal effect.</p>
+<h3>Bahá’í requirements</h3><ul class="check">${li(bahai())}</ul>
+<h3>Legal essentials</h3><ul class="check">${li(I)}</ul>
+<h3>${NC()?'How to sign in North Carolina':'How to sign'}</h3>
+${NC()?`<ol class="sign"><li>Print the will. Don’t sign yet.</li><li>Find two adult witnesses who receive nothing under the will and whose spouses receive nothing. A witness who is also a beneficiary can lose that gift unless two other disinterested people also witness.</li><li>Find a notary (many banks and UPS stores have one). Bring your witnesses and photo ID.</li><li>In front of the witnesses and notary, sign and date the will and initial the bottom of each page. Each witness then signs while you watch.</li><li>All three of you sign the self‑proving affidavit at the end, and the notary completes it. This lets the will be probated later without tracking down your witnesses.</li><li>Keep the signed original somewhere safe, such as a fireproof box or the Clerk of Superior Court’s will deposit, and tell your executor and Local Spiritual Assembly where it is. You may also send a copy to the National Spiritual Assembly for safekeeping.</li><li>Give the burial instructions card to your family and your Assembly now.</li><li>Revisit the will after marriage, divorce, a new child, a move to another state, or a big change in what you own.</li></ol>`
+:`<p class="note w">Signing rules differ by state. Most require two adult witnesses who aren’t beneficiaries, and many offer a notarized self‑proving affidavit. The North Carolina affidavit has been left out; check your state’s rules or have a local attorney review the will before signing.</p>`}
+<div class="nav" style="border:0;padding:0;margin:0 0 10px;justify-content:flex-start;flex-wrap:wrap"><button class="btn p" data-copy>Copy will text</button><button class="btn" data-copy="card">Copy burial card</button><button class="btn" data-reset>${armReset?'Tap again to erase everything':'Start over'}</button></div>
+<p class="hint">Paste into Google Docs or Word to print. Formatting comes along in most apps.</p>`;
+}
+const sum=()=>S.res.list.reduce((t,r)=>t+(parseFloat(r.pct)||0),0);
+function sumLine(){const s=sum();return Math.abs(s-100)<.01?'Shares total 100%. ✓':`Shares total ${+s.toFixed(2)}%. They need to add up to 100%.`}
+
+/* ---------- the will ---------- */
+function burialList(){
+ const b=S.burial,L=[];
+ if(b.noCrem)L.push('My body shall not be cremated.');
+ if(b.noEmb)L.push('My body shall not be embalmed unless embalming is required by law, and in that case only by a process that temporarily delays decomposition.');
+ if(b.hour)L.push('My body shall be buried, as soon as practicable, at a place no more than one hour’s journey from the city or town in which I die, and preferably as near as possible.');
+ if(b.coffin)L.push('My body shall be placed in a coffin of the most durable material reasonably available.');
+ if(b.shroud)L.push('My body shall be wrapped in a shroud of silk or cotton.');
+ if(b.ring)L.push(`A Bahá’í burial ring shall be placed on my finger, bearing the inscription: “${RING}”`);
+ if(b.prayer)L.push('The Bahá’í Prayer for the Dead shall be recited before my burial.');
+ if(b.qiblih)L.push('If practicable, my body shall be placed with the feet pointing toward the Qiblih, at Bahjí, near ‘Akká.');
+ if(b.simple)L.push(`My funeral shall be simple and dignified and arranged in consultation with the Local Spiritual Assembly of the Bahá’ís of ${B(b.lsa,'your locality')}.`);
+ if(b.donate==='organs')L.push('I wish to donate my organs for transplantation, and ask that my body then be buried as stated above.');
+ if(b.donate==='science')L.push('I wish to donate my body to medical science, and ask that my remains not be cremated and, if feasible, be buried within one hour’s journey of the place of my death.');
+ if(b.donate==='no')L.push('I do not wish to donate my organs or body.');
+ if(b.extra.trim())L.push(esc(b.extra.trim()));
+ return L.length?`<ol type="a">${L.map(x=>`<li>${x}</li>`).join('')}</ol>`:'';
+}
+function willHTML(){
+ let n=0;const A=(t,b)=>`<h3>Article ${R[n++]}. ${t}</h3>${b}`;
+ const nm=B(S.name,'your full name'),K=kids(),hd=S.heading==='custom'?B(S.headingCustom,'your heading'):esc(S.heading);
+ const decl=S.decl==='custom'?B(S.declCustom,'your declaration of faith'):DECL[S.decl];
+ const fam=[married()?`I am married to ${B(S.spouse,'spouse’s name')}, and references in this Will to “my spouse” are to ${S.spouse.trim()?'that person':'my spouse'}.`:S.marital==='widowed'?'I am widowed.':S.marital==='divorced'?'I am divorced and not currently married.':'I am not married.',
+  K.length?`I have ${K.length===1?'one child':K.length+' children'}: ${K.map(c=>esc(c.name.trim())).join(', ').replace(/, ([^,]*)$/,K.length>2?', and $1':' and $1')}.`:'I have no children.',
+  'References in this Will to “my children” include any child born to or adopted by me after I sign this Will.'].join(' ');
+ const fgName=S.fg.to==='nsa'?NSA:B(S.fg.lsa,'legal name of the incorporated Assembly');
+ const wish=S.fg.wish.trim()?` It is my wish, but not a binding condition, that this gift be used for ${esc(S.fg.wish.trim())}.`:'';
+ let h=`<p class="mg">${hd}</p><h2>LAST WILL AND TESTAMENT</h2><p class="of">of ${nm}</p>
+<p>I, ${nm}, a resident of ${B(S.county,'county')} County, ${B(stName(),'state')}, being of sound mind, declare this to be my Last Will and Testament. I revoke all wills and codicils I have previously made.</p>`;
+ h+=A('Declaration of Faith',`<p>${decl}</p>${S.testimony.trim()?`<p>${esc(S.testimony.trim()).replace(/\n+/g,'</p><p>')}</p>`:''}`);
+ h+=A('My Family',`<p>${fam}</p>`);
+ h+=A('Burial',`<p>I am a Bahá’í, and it is my wish and direction that my body be buried in accordance with the laws of the Bahá’í Faith. I ask my Executor and my family to see that the following wishes are carried out, and to inform the Local Spiritual Assembly of the Bahá’ís of ${B(S.burial.lsa,'your locality')} promptly upon my death:</p>${burialList()}`);
+ h+=A('Payment of Funeral Expenses, Debts and Ḥuqúqu’lláh',`<p>I direct my Executor to pay from my estate, in the following order of priority and before any gift under this Will is distributed: (a) the expenses of my funeral and burial; (b) my legally enforceable debts and the expenses of administering my estate${S.huquq.include?`; and (c) any balance of Ḥuqúqu’lláh remaining due from me at my death.`:'.'}</p>${S.huquq.include?`<p>In calculating any balance of Ḥuqúqu’lláh, my Executor shall apply the principles of Bahá’í law, shall exclude my principal residence, its necessary furnishings, and the tools and equipment of my trade or profession, may rely on my records${S.huquq.records.trim()?`, which are kept at ${esc(S.huquq.records.trim())}`:''}, and may consult a Trustee, Representative or Deputy of Ḥuqúqu’lláh. The amount so determined shall be paid as a charitable gift through the institution of Ḥuqúqu’lláh authorized to receive such payments in the United States. My Executor’s good‑faith determination of that amount shall be final and binding on all persons interested in my estate.</p>`:''}`);
+ const G=S.gifts.filter(g=>g.what.trim()||g.who.trim());
+ const fgItem=S.fg.on&&S.fg.kind!=='pct';
+ if(G.length||fgItem)h+=A('Specific Gifts',`<ol>${G.map(g=>`<li>I give ${B(g.what,'describe the item')} to ${B(g.who,'recipient’s name')}, if that person survives me.</li>`).join('')}${fgItem?`<li>I give ${S.fg.kind==='sum'?`the sum of $${B(S.fg.amt,'amount')}`:B(S.fg.amt,'describe the item')} to ${fgName}, for the purposes of the Bahá’í Faith.${wish}</li>`:''}</ol><p>Any specific gift to a person who does not survive me shall become part of my residuary estate.</p>`);
+ const per='in equal shares, with the share of any child who does not survive me but leaves descendants who survive me passing to those descendants, per stirpes';
+ const alt=`If no beneficiary named in this Article survives me, I give my residuary estate to ${B(S.res.alt,'your backup beneficiary')}.`;
+ let r='';
+ if(S.res.mode==='spouse')r=`<p>I give the rest to my spouse, ${B(married()?S.spouse:'','spouse’s name')}, if my spouse survives me. If my spouse does not survive me, I give it to my children who survive me, ${per}.</p>`;
+ else if(S.res.mode==='children')r=`<p>I give the rest to my children who survive me, ${per}.</p>`;
+ else{const L=S.res.list.filter(x=>x.who.trim()||x.pct);r=`<p>I give the rest to the following persons who survive me, in the shares stated:</p><ol>${L.length?L.map(x=>`<li>${B(x.who,'name')}: ${B(x.pct,'__')} percent</li>`).join(''):'<li><span class="blank">add beneficiaries</span></li>'}</ol><p>If any of them does not survive me, that share shall be divided among the survivors in proportion to their shares.</p>`}
+ const top=S.fg.on&&S.fg.kind==='pct'?`<p>I give ${B(S.fg.amt,'__')} percent of my residuary estate to ${fgName}, for the purposes of the Bahá’í Faith.${wish} I dispose of the remainder of my residuary estate as follows.</p>`:'';
+ h+=A('Residuary Estate',`<p>My “residuary estate” means all the rest of my property, of every kind and wherever located, including lapsed gifts, after the payments directed in Article ${R[3]} and the specific gifts above.</p>${top}${r}<p>${alt}</p>`);
+ h+=A('Executor',`<p>I appoint ${B(S.exec.name,'executor’s name')}${S.exec.rel.trim()?`, ${esc(S.exec.rel.trim())},`:''}${S.exec.city.trim()?` of ${esc(S.exec.city.trim())},`:''} as Executor of this Will. If that person is unable or unwilling to serve or to continue serving, I appoint ${B(S.exec.alt,'alternate executor’s name')}${S.exec.altRel.trim()?`, ${esc(S.exec.altRel.trim())},`:''} as Executor.${S.exec.bond?' No bond or other security shall be required of any Executor named in this Will.':''}${NC()?' I incorporate by reference the powers set out in N.C. Gen. Stat. § 32‑27, as permitted by § 32‑26, and grant them to my Executor.':' My Executor shall have all powers granted to personal representatives under the laws of the state in which my estate is administered.'} I ask that my Executor carry out my Bahá’í wishes with care and consult the Local Spiritual Assembly where helpful.</p>`);
+ if(minors())h+=A('Guardian',`<p>If my children’s other parent does not survive me or is unable to act, I appoint ${B(S.guard.name,'guardian’s name')} as guardian of the person and property of each of my minor children. If that person cannot serve, I appoint ${B(S.guard.alt,'alternate guardian’s name')}.${S.guard.edu?' It is my earnest wish that my children be raised with knowledge of the Bahá’í Faith and receive a Bahá’í education.':''}</p>`);
+ if(S.papers.on)h+=A('Bahá’í Books and Papers',`<p>I give my Bahá’í books, papers, correspondence and photographs to ${B(S.papers.who,'recipient')}, to be kept or disposed of with respect.${S.papers.text.trim()?' '+esc(S.papers.text.trim()):''}</p>`);
+ h+=A('General Provisions',`<p>A person must survive me by one hundred twenty (120) hours to take any gift under this Will. ${NC()?'If any property passes to a person under twenty‑one years of age, my Executor may distribute it to a custodian for that person under the North Carolina Uniform Transfers to Minors Act, to be held until age twenty‑one. ':''}If any provision of this Will is held invalid, the remaining provisions shall continue in full effect. Headings are for convenience only.</p>`);
+ h+=`<div class="sig"><p>IN WITNESS WHEREOF, I sign this Will, consisting of ______ pages including the pages that follow, on ____________________, 20____, at ____________________, ${B(stName(),'state')}.</p><div class="ln"></div><div class="lc">${nm}, Testator</div>
+<p style="margin-top:22px">The foregoing instrument was signed by ${nm}, the Testator, and declared to be the Testator’s Last Will and Testament, in our presence. At the Testator’s request and in the Testator’s presence, we have signed our names below as witnesses. Each of us is at least eighteen years of age.</p>
+<div class="pair">${[1,2].map(i=>`<div><div class="ln"></div><div class="lc">Witness ${i} signature</div><div class="ln"></div><div class="lc">Printed name and address</div></div>`).join('')}</div></div>`;
+ if(NC())h+=`<div class="pb">self‑proving affidavit · N.C. Gen. Stat. § 31‑11.6(a) · to be signed before a notary</div>
+<p>I, ${nm}, the testator, sign my name to this instrument this ____ day of ____________, 20____, and being first duly sworn, do hereby declare to the undersigned authority that I sign and execute this instrument as my last will and that I sign it willingly (or willingly direct another to sign for me), that I execute it as my free and voluntary act for the purposes therein expressed, and that I am eighteen years of age or older, of sound mind, and under no constraint or undue influence.</p><div class="ln"></div><div class="lc">Testator</div>
+<p style="margin-top:18px">We, ____________________ and ____________________, the witnesses, sign our names to this instrument, being first duly sworn, and do hereby declare to the undersigned authority that the testator signs and executes this instrument as the testator’s last will and that the testator signs it willingly (or willingly directs another to sign for the testator), and that each of us, in the presence and hearing of the testator, hereby signs this will as witness to the testator’s signing, and that to the best of our knowledge the testator is eighteen years of age or older, of sound mind, and under no constraint or undue influence.</p>
+<div class="sig pair"><div><div class="ln"></div><div class="lc">Witness</div></div><div><div class="ln"></div><div class="lc">Witness</div></div></div>
+<p style="margin-top:18px">THE STATE OF NORTH CAROLINA<br>COUNTY OF ____________________</p><p>Subscribed, sworn to and acknowledged before me by ${nm}, the testator, and subscribed and sworn to before me by ____________________ and ____________________, witnesses, this ____ day of ____________, 20____.</p>
+<div class="sig pair"><div><div class="ln"></div><div class="lc">Signature of officer (SEAL)</div></div><div><div class="ln"></div><div class="lc">Official capacity of officer</div></div></div><p class="lc" style="margin-top:8px">My commission expires: ____________________</p>`;
+ return h;
+}
+function cardHTML(){
+ return `<p class="mg">${S.heading==='custom'?B(S.headingCustom,'your heading'):esc(S.heading)}</p><h2>BURIAL INSTRUCTIONS</h2><p class="of">of ${B(S.name,'your full name')}</p>
+<p>I am a Bahá’í. Upon my death, I ask my family, my executor, and the funeral home to see that I am buried according to the laws of the Bahá’í Faith, and to contact the Local Spiritual Assembly of the Bahá’ís of ${B(S.burial.lsa,'your locality')} right away so it can help.</p>${burialList()}
+<p>These instructions are also set out in my Last Will and Testament${S.exec.name.trim()?`, and my executor is ${esc(S.exec.name.trim())}`:''}. Because a will is often read only after the funeral, I am giving this card to my family and my Assembly now.</p>
+<div class="sig pair"><div><div class="ln"></div><div class="lc">Signature</div></div><div><div class="ln"></div><div class="lc">Date</div></div></div>
+<p class="lc" style="margin-top:16px">Suggested copies: keep one in your wallet, and give one each to your next of kin, your executor, and your Local Spiritual Assembly.</p>`;
+}
+
+/* ---------- render ---------- */
+const $=s=>document.querySelector(s);
+function progress(){const L=issues(),ok=L.filter(x=>x[0]).length;$('#pct').textContent=Math.round(ok/L.length*100)+'%'}
+function renderSteps(){$('#steps').innerHTML=STEPS.map((s,i)=>`<button data-go="${i}" class="${i===step?'on':''} ${S.visited.includes(i)&&i!==step?'done':''}">${s.t}</button>`).join('')}
+function renderStep(keepFocus){
+ const id=document.activeElement?.id;
+ $('#ask').innerHTML=STEPS[step].h()+`<div class="nav">${step?`<button class="btn" data-go="${step-1}">← Back</button>`:'<span></span>'}${step<STEPS.length-1?`<button class="btn p" data-go="${step+1}">Next: ${STEPS[step+1].t} →</button>`:''}</div>`;
+ if(keepFocus&&id)document.getElementById(id)?.focus();
+ renderSteps();
+}
+function preview(){$('#doc').innerHTML=tab==='will'?willHTML():cardHTML();progress()}
+function go(i){step=Math.max(0,Math.min(STEPS.length-1,i));if(!S.visited.includes(step))S.visited.push(step);armReset=false;save();renderStep();$('#steps .on')?.scrollIntoView({inline:'center',block:'nearest'});window.scrollTo({top:0})}
+
+document.addEventListener('input',e=>{
+ const t=e.target,d=t.dataset;let v;
+ if(t.type==='radio'&&!t.checked)return;
+ v=t.type==='checkbox'?t.checked:t.value;
+ if(d.k)set(d.k,v);else if(d.l)get(d.l)[+d.i][d.f]=v;else return;
+ save();preview();
+ if('r' in d||t.type==='radio'||t.tagName==='SELECT')renderStep();
+ const s=document.getElementById('sum');if(s)s.textContent=sumLine();
+});
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
+ if(d.go!==undefined){e.preventDefault();go(+d.go);$('#main').dataset.v='ask';syncView()}
+ else if(d.add){const blank={children:{name:'',minor:false},gifts:{what:'',who:''},'res.list':{who:'',pct:''}}[d.add];get(d.add).push(blank);save();renderStep();preview();const ins=$('#ask').querySelectorAll(`[data-l="${d.add}"]:not([type=checkbox])`);ins[ins.length-(d.add==='children'?1:2)]?.focus()}
+ else if(d.del){const[p,i]=d.del.split(':');get(p).splice(+i,1);save();renderStep();preview()}
+ else if(d.tab){tab=d.tab;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b===t));preview()}
+ else if(d.v){$('#main').dataset.v=d.v;syncView();window.scrollTo({top:0})}
+ else if('copy' in d){const which=d.copy||tab;const el=document.createElement('div');el.innerHTML=which==='card'?cardHTML():willHTML();el.querySelectorAll('.blank').forEach(b=>b.textContent='['+b.textContent.toUpperCase()+']');el.querySelectorAll('.ln').forEach(l=>l.textContent='______________________________');el.querySelectorAll('.pb').forEach(p=>p.textContent='SELF-PROVING AFFIDAVIT');
+  document.body.appendChild(el);el.style.cssText='position:fixed;left:-9999px;white-space:normal';const plain=el.innerText;const html=`<div style="font-family:Georgia,serif;font-size:12pt;line-height:1.5">${el.innerHTML}</div>`;el.remove();
+  try{if(window.ClipboardItem&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})])}else await navigator.clipboard.writeText(plain);toast('Copied. Paste into Google Docs or Word.')}
+  catch(err){try{await navigator.clipboard.writeText(plain);toast('Copied as plain text.')}catch(e2){toast('Copy was blocked. Select the text in the preview and copy it.')}}}
+ else if('reset' in d){if(!armReset){armReset=true;renderStep();return}S=structuredClone(D);armReset=false;save();go(0);preview()}
+});
+function syncView(){const v=$('#main').dataset.v;document.querySelectorAll('[data-v]').forEach(b=>{if(b.tagName==='BUTTON')b.classList.toggle('on',b.dataset.v===v)});if(v==='doc')preview()}
+let tt;function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2600)}
+renderStep();preview();
+}
+</script>
+</body>
+</html>
